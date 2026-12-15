@@ -1,5 +1,5 @@
 from functools import cache
-from typing import Literal
+from typing import Literal, cast
 
 import pandas as pd
 
@@ -44,7 +44,7 @@ def create_combined_isoflop_data_table(
 
 
 def create_filtered_isoflop_data_table(
-    data_specifier: RunDataSet = "isoflop_mlstm_ctx8192",
+    data_specifier: RunDataSet | str = "isoflop_mlstm_ctx8192",
     return_only_selected_runs: bool = True,
     attention_flop_calc_mode: Literal["chinchilla", "distill_scaling"] | None = None,
     mlstm_fw_flop_calc_mode: Literal["first", "tfla"] = "first",
@@ -331,13 +331,16 @@ def get_isoflop_polyfits_for_ctx(
             data_specifier=f"isoflop_{model_name}_ctx{context_length}",
             return_only_selected_runs=True,
         )
-        isoflop_polyfit_df = generate_isoflop_polynomial_fits(
-            isoflop_df=isoflop_df,
-            x_col=x_col,
-            y_col=y_col,
-            apply_log10_to_x=True,
-            return_full_output=False,
-            return_dataframe=True,
+        isoflop_polyfit_df = cast(
+            pd.DataFrame,
+            generate_isoflop_polynomial_fits(
+                isoflop_df=isoflop_df,
+                x_col=x_col,
+                y_col=y_col,
+                apply_log10_to_x=True,
+                return_full_output=False,
+                return_dataframe=True,
+            ),
         )
         isoflop_polyfit_df[model_type_col] = model_types[i]
         polyfit_dfs.append(isoflop_polyfit_df)
@@ -372,15 +375,18 @@ def get_isoflop_polyfits_for_compute(
         isoflop_df = get_isoflop_datapoints_for_compute(
             compute=compute, model_name=model_name
         )
-        isoflop_polyfit_df = generate_isoflop_polynomial_fits(
-            isoflop_df=isoflop_df,
-            x_col=x_col,
-            y_col=y_col,
-            isoflop_tags=["2048", "8192", "16384"],  # Use context lengths as tags
-            isoflop_tag_col="context_length",
-            apply_log10_to_x=True,
-            return_full_output=False,
-            return_dataframe=True,
+        isoflop_polyfit_df = cast(
+            pd.DataFrame,
+            generate_isoflop_polynomial_fits(
+                isoflop_df=isoflop_df,
+                x_col=x_col,
+                y_col=y_col,
+                isoflop_tags=["2048", "8192", "16384"],  # Use context lengths as tags
+                isoflop_tag_col="context_length",
+                apply_log10_to_x=True,
+                return_full_output=False,
+                return_dataframe=True,
+            ),
         )
         isoflop_polyfit_df[model_type_col] = model_types[i]
         polyfit_dfs.append(isoflop_polyfit_df)

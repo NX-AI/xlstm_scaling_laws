@@ -21,12 +21,12 @@ def get_isoflop_ctx_powerlaw_plot(
     x_col: Literal["num_tokens_training", "num_params"] = "num_tokens_training",
     y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     seaborn_color_palette: str = "deep",
-    isoflop_style_dicts: dict[str, dict[str, dict]] | None = None,
-    model_type_datapoints_style_dicts: dict[str, dict[str, dict]] = {
+    isoflop_style_dicts: dict[str, dict[str, Any]] | None = None,
+    model_type_datapoints_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"marker": "x"},
         "mlstm_v1": {"marker": "o"},
     },
-    model_type_polyfit_style_dicts: dict[str, dict[str, dict]] = {
+    model_type_polyfit_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"linestyle": "dashed"},
         "mlstm_v1": {"linestyle": "solid"},
     },
@@ -144,8 +144,8 @@ def get_isoflop_ctx_powerlaw_plot(
         ytick_labels=ytick_labels_powerlaw_plot[x_col],
         legend_kwargs=legend_kwargs_powerlaw_plot,
         y_axis_labelpad=y_axis_labelpad_powerlaw_plot[x_col],
-        flop_range_for_powerlaw_fit=[1024, 32768],
-        flop_range_for_powerlaw_plot=[1024, 32768],
+        flop_range_for_powerlaw_fit=(1024, 32768),
+        flop_range_for_powerlaw_plot=(1024, 32768),
         legend_order=[
             "Llama (6",
             "Llama (1",
@@ -188,9 +188,11 @@ def get_isoflop_ctx_powerlaw_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique isoflop tags from the legend labels
-        isoflop_tags = {label.split("_")[1] for label in legend_label_handle_map.keys()}
+        isoflop_tag_set = {
+            label.split("_")[1] for label in legend_label_handle_map.keys()
+        }
         # sort the isoflop tags in the order of context lengths
-        isoflop_tags = sorted(isoflop_tags, key=lambda x: int(x))
+        isoflop_tags = sorted(isoflop_tag_set, key=lambda x: int(x))
         # extract the colors for each isoflop tag
         for isoflop in isoflop_tags:
             color = legend_label_handle_map[f"fit_{isoflop}_mlstm_v1"]._color
@@ -205,10 +207,10 @@ def get_isoflop_ctx_powerlaw_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_datapoints_style_dicts.get(model_tag, {}).get(
@@ -235,10 +237,10 @@ def get_isoflop_ctx_powerlaw_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_optimum_style_dicts.get(model_tag, {}).get(

@@ -24,8 +24,8 @@ def get_scaling_law_fit_grid_plot(
         "llama": "Llama",
         "mlstm": "xLSTM",
     },
-    title_fontsize: int = None,
-    token_param_ranges_label_map: list[str] = {
+    title_fontsize: int | None = None,
+    token_param_ranges_label_map: dict[str, str] = {
         "0-100": r"$\leq 100$ Token/Param",
         "0-300": r"$\leq 300$ Token/Param",
         "0-5000": r"All Data",
@@ -188,8 +188,8 @@ def get_scaling_law_fit_func_comparison_plot(
         "llama": "Transformer",
         "mlstm": "xLSTM",
     },
-    title_fontsize: int = None,
-    gamma_label_map: list[str] = {
+    title_fontsize: int | None = None,
+    gamma_label_map: dict[Literal["gamma", "nogamma"], str] = {
         "nogamma": r"Chinchilla ($\gamma=1.0$)",
         "gamma": r"Distillation Scaling Law ($\gamma$ fitted)",
     },

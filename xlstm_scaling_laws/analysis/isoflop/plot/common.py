@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Any, Literal
 
 import matplotlib.pyplot as plt
@@ -25,8 +26,8 @@ def get_isoflop_styledict_with_colors(
 
 
 def get_context_styledict_with_colors(
-    context_lengths: list[int], seaborn_color_palette: str = "Purples"
-) -> dict[int, dict[str, Any]]:
+    context_lengths: Sequence[int | str], seaborn_color_palette: str = "Purples"
+) -> dict[int | str, dict[str, Any]]:
     """Creates a dictionary of style dictionaries for the context lengths."""
 
     style_dict = {}
@@ -45,21 +46,21 @@ def get_context_styledict_with_colors(
 
 def create_isocurve_plot(
     ax: Axes | None = None,
-    isoflop_tags: list[str] = None,
-    context_lengths: list[int] | None = None,
+    isoflop_tags: list[str] | None = None,
+    context_lengths: Sequence[int | str] | None = None,
     isoflop_df: pd.DataFrame = None,
     isoflop_polyfit_df: pd.DataFrame = None,
     x_col: Literal["num_tokens_training", "num_params"] = "num_tokens_training",
     y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     model_type_col: str = "model_type",
     model_tags_to_plot: list[str] | None = None,
-    isoflop_datapoints_style_dicts: dict[str, dict[str, dict]] | None = None,
-    model_type_datapoints_style_dicts: dict[str, dict[str, dict]] = {
+    isoflop_datapoints_style_dicts: dict[Any, dict[str, Any]] | None = None,
+    model_type_datapoints_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"marker": "x"},
         "mlstm_v1": {"marker": "o"},
     },
-    isoflop_polyfit_style_dicts: dict[str, dict[str, dict]] | None = None,
-    model_type_polyfit_style_dicts: dict[str, dict[str, dict]] = {
+    isoflop_polyfit_style_dicts: dict[Any, dict[str, Any]] | None = None,
+    model_type_polyfit_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"linestyle": "dashed"},
         "mlstm_v1": {"linestyle": "solid"},
     },
@@ -93,6 +94,13 @@ def create_isocurve_plot(
         "Either isoflop_tags or context_lengths must be provided."
     )
     elements = isoflop_tags if isoflop_tags is not None else context_lengths
+    assert elements is not None
+    assert isoflop_datapoints_style_dicts is not None, (
+        "isoflop_datapoints_style_dicts must be provided."
+    )
+    assert isoflop_polyfit_style_dicts is not None, (
+        "isoflop_polyfit_style_dicts must be provided."
+    )
 
     for model_tag in model_tags_to_plot:
         # select the isoflop data for the current model tag

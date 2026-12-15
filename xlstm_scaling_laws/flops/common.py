@@ -6,16 +6,16 @@ if TYPE_CHECKING:
     from .count_flops import FlopCountConfig
 
 
-def count_norm_layer_flops(seq_len: int, d_model: int) -> float:
+def count_norm_layer_flops(seq_len: float, d_model: float) -> float:
     # d for mean, d to subtract mean, d for variance, d for division
     return float(seq_len) * 4 * d_model
 
 
-def count_skip_flops(seq_len: int, d_model: int) -> float:
+def count_skip_flops(seq_len: float, d_model: float) -> float:
     return float(seq_len) * d_model
 
 
-def zero_flops(seq_len: int, d_model: int) -> float:
+def zero_flops(seq_len: float, d_model: float) -> float:
     return 0.0
 
 
@@ -58,7 +58,7 @@ def zero_flops(seq_len: int, d_model: int) -> float:
 
 
 def count_flops_ffn_llama_layer_fw(
-    seq_len: int,
+    seq_len: float,
     d_model: int,
     proj_factor: float,
     ffn_multiple_of: int,
@@ -111,9 +111,9 @@ def count_model_flops_fw(
     num_blocks: int,
     vocab_size: int,
     d_model: int,
-    seq_len: int,
+    seq_len: float,
     config: "FlopCountConfig",
-) -> tuple[float, float, float]:
+) -> tuple[float, float, float, float]:
     """
     Returns:
         total flops, linear layer flops, sequence mix flops, other flops

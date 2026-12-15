@@ -1,5 +1,6 @@
 import math
-from typing import TYPE_CHECKING, Literal
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, overload
 
 if TYPE_CHECKING:
     from .count_params import ParamCountConfig
@@ -16,11 +17,13 @@ def count_model_params(
     Returns:
         total params
     """
+    embedding_params: float
     if config.count_embedding_params:
         embedding_params = vocab_size * d_model
     else:
         embedding_params = 0.0
 
+    final_logits_params: float
     if config.count_final_logits_params:
         final_logits_params = vocab_size * d_model
     else:
@@ -36,6 +39,27 @@ def count_model_params(
     return total_model_params
 
 
+@overload
+def get_ffn_dim(
+    d_model: int,
+    proj_factor: float,
+    ffn_multiple_of: int,
+    round_mode: Literal["ceil_multiple_of", "floor_multiple_of"],
+) -> int: ...
+@overload
+def get_ffn_dim(
+    d_model: int,
+    proj_factor: float,
+    ffn_multiple_of: int,
+    round_mode: Literal["none"],
+) -> float: ...
+@overload
+def get_ffn_dim(
+    d_model: int,
+    proj_factor: float,
+    ffn_multiple_of: int,
+    round_mode: Literal["ceil_multiple_of", "floor_multiple_of", "none"],
+) -> float | int: ...
 def get_ffn_dim(
     d_model: int,
     proj_factor: float,
@@ -61,6 +85,7 @@ def get_ffn_dim(
     Returns:
         The feedforward dim.
     """
+    round_fn: Callable[[float], int]
     if round_mode == "ceil_multiple_of":
         round_fn = math.ceil
     elif round_mode == "floor_multiple_of":

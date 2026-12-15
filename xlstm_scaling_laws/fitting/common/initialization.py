@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,16 +11,16 @@ class ParametricFitInitialization:
     """
 
     # Initialisation parameters
-    params: dict[str, float] = None
+    params: dict[str, float] | None = None
 
-    order: list[str] = None
+    order: list[str] | None = None
 
     @property
     def x0(self) -> np.ndarray:
         """
         Returns the initialisation parameters as a numpy array.
         """
-        if self.params is None:
+        if self.params is None or self.order is None:
             raise ValueError("Initialisation parameters not set.")
         return np.array([self.params[key] for key in self.order])
 
@@ -42,7 +43,7 @@ def generate_initialization_sweep(
     return initialisations
 
 
-def x_to_param_dict(x: np.ndarray, order: list[str]) -> dict[str, float]:
+def x_to_param_dict(x: np.ndarray, order: Iterable[str]) -> dict[str, float]:
     """
     Converts the (initialization) parameters from a numpy array to a dictionary.
     """

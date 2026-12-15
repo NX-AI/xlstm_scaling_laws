@@ -8,7 +8,7 @@ from .plot_config import FIGSIZE
 
 
 def create_group_names_from_cols(
-    data_df: pd.DataFrame, colnames: str, add_colname: bool = False
+    data_df: pd.DataFrame, colnames: list[str], add_colname: bool = False
 ) -> list[str]:
     """Create group names from columns in a DataFrame."""
     group_names = []
@@ -29,14 +29,14 @@ def create_group_names_from_cols(
 def create_line_plot(
     data_df: pd.DataFrame,
     group_col_names: list[str],
-    title: str = None,
-    plot_column_order: list[str] = None,
-    style_dict: dict[str, Any] = None,
+    title: str | None = None,
+    plot_column_order: list[str] | None = None,
+    style_dict: dict[str, Any] | None = None,
     legend_args: dict[str, Any] = dict(loc="lower left", bbox_to_anchor=(1.0, 0.0)),
-    legend_order: list[str] = None,
+    legend_order: list[str] | None = None,
     figsize=FIGSIZE,
     grid_alpha: float = 0.2,
-    yticks: list[float] = None,
+    yticks: list[float] | None = None,
     ylim: tuple[float, float] | None = None,
     x_label: str = "Sequence Length",
     ax: Axes = None,

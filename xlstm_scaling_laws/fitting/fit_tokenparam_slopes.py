@@ -102,12 +102,12 @@ def plot_linear_fits_for_token_param_ratios(
     all_token_param_ratios_df: pd.DataFrame,
     token_param_ratios: list[str],
     fits: dict[str, tuple[np.ndarray, np.ndarray]],
-    style_dict: dict[str, dict] = None,
+    style_dict: dict[str, dict] | None = None,
     x_col: str = "num_flops_training",
     token_param_ratio_col: str = "Preset Token Param Ratio",
-    xdata_non_log: np.ndarray = None,
+    xdata_non_log: np.ndarray | None = None,
     plot_mode: Literal[
-        "interpolate", "extrapolate", "interpolate_extrapolate"
+        "none", "interpolate", "extrapolate", "interpolate_extrapolate"
     ] = "interpolate",
 ) -> Axes:
     """Plots the linear fits for the token param ratios into an pre-existing axis."""

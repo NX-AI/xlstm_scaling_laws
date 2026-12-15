@@ -87,11 +87,11 @@ def count_llama_model_flops_fw(
 
 
 def count_flops_attn_layer_fw(
-    seq_len: int,
-    d_model: int,
-    num_heads: int,
-    d_qk: int,
-    d_v: int,
+    seq_len: float,
+    d_model: float,
+    num_heads: float,
+    d_qk: float,
+    d_v: float,
     config: "FlopCountConfig",
 ) -> tuple[float, float, float, float]:
     """

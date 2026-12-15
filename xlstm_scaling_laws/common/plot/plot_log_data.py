@@ -1,3 +1,5 @@
+from typing import Any
+
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.axes import Axes
@@ -10,15 +12,15 @@ def plot_log_keys_dfs(
     log_key_data_df: pd.DataFrame,
     style_dict: dict[str, dict],
     x_axis_col: str,
-    ax: Axes = None,
-    ylim: tuple[float, float] = None,
-    xlim: tuple[float, float] = None,
+    ax: Axes | None = None,
+    ylim: tuple[float, float] | None = None,
+    xlim: tuple[float, float] | None = None,
     grid_alpha: float = 0.5,
     x_label: str = "Step",
     y_label: str = "Loss",
     yscale: str = "linear",
     scientific_xticks: bool = True,
-    legend_kwargs: dict = None,
+    legend_kwargs: dict | None = None,
     y_labelpad: float | None = None,
 ) -> Figure:
     if ax is None:
@@ -57,7 +59,7 @@ def create_learning_curve_gradnorm_plot(
     blue = "#165b89ff"
     light_blue = "#80a8b3ff"
 
-    style_dict = {
+    style_dict: dict[str, dict[str, Any]] = {
         "train/.loss_max": {
             "color": blue,
             "alpha": 0.5,
@@ -66,7 +68,7 @@ def create_learning_curve_gradnorm_plot(
         "train/.loss_mean": {"color": blue, "label": "Mean (over 50 steps)"},
     }
 
-    style_dict_gradnorm = {
+    style_dict_gradnorm: dict[str, dict[str, Any]] = {
         "train/.grad_norm_max": {"color": blue, "alpha": 0.5},
         "train/.grad_norm_mean": {"color": blue},
     }
@@ -123,11 +125,13 @@ def create_xlstm7b_loss_gradnorm_plot() -> Figure:
     raw_mlstm_data = get_run_data_dict(RunDataSet.TOKENPARAM_MLSTM)
     mlstm_7b_run_data = raw_mlstm_data["dclm_mLSTMv1_7B_longrun_pretraining_final"][0]
 
-    loss_max_df = mlstm_7b_run_data.logs["train/.loss_max"]
-    loss_mean_df = mlstm_7b_run_data.logs["train/.loss_mean"]
+    logs = mlstm_7b_run_data.logs
+    assert logs is not None, "The run logs are not set."
+    loss_max_df = logs["train/.loss_max"]
+    loss_mean_df = logs["train/.loss_mean"]
 
-    gradnorm_max_df = mlstm_7b_run_data.logs["train/.grad_norm_max"]
-    gradnorm_mean_df = mlstm_7b_run_data.logs["train/.grad_norm_mean"]
+    gradnorm_max_df = logs["train/.grad_norm_max"]
+    gradnorm_mean_df = logs["train/.grad_norm_mean"]
 
     loss_df = pd.merge(loss_max_df, loss_mean_df, on="_step")
     gradnorm_df = pd.merge(gradnorm_max_df, gradnorm_mean_df, on="_step")

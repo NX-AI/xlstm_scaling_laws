@@ -3,7 +3,7 @@ import logging
 import traceback
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Any, Literal, Type
+from typing import Any, Literal, Type, cast
 
 import pandas as pd
 
@@ -47,10 +47,10 @@ class BaseRunData:
     model_type: str
     model_kwargs: dict[str, Any]
 
-    global_batch_size: int
+    global_batch_size: float
     num_params: float
     """Number of model parameters, logged during training."""
-    num_train_steps: int
+    num_train_steps: float
     context_length: int
     """Number of tokens in the context."""
     learning_rate: float
@@ -144,29 +144,39 @@ class BaseRunData:
             num_model_params = float("nan")
         return num_model_params
 
+    def _get_logs(self) -> dict[str, pd.DataFrame]:
+        """Returns the run logs, which must have been set."""
+        assert self.logs is not None, "The run logs are not set."
+        return self.logs
+
+    def _get_raw_data(self) -> list[WandBRunData]:
+        """Returns the raw data, which must have been set."""
+        assert self._raw_data is not None, "The raw data is not set."
+        return self._raw_data
+
     def final_value_of_log(self, key: str) -> float:
         """Get the final value of a log key."""
-        if key not in self.logs.keys():
+        if key not in self._get_logs().keys():
             LOGGER.warning(
                 f"Log key '{key}' not found in run '{self.name}'. Returning NaN."
             )
             return float("nan")
 
-        return float(self.logs[key][key].iloc[-1])
+        return float(self._get_logs()[key][key].iloc[-1])
 
     def plot_log(self, key: str, ax=None):
         """Plot a log key."""
-        ax = self.logs[key].plot(x="_step", y=key, ax=ax)
+        ax = self._get_logs()[key].plot(x="_step", y=key, ax=ax)
         ax.set_title(key)
         return ax
 
     @property
     def log_keys(self) -> list[str]:
-        return list(self.logs.keys())
+        return list(self._get_logs().keys())
 
     @property
-    def config(self) -> dict[str, Any]:
-        return self._raw_data[0].config
+    def config(self) -> dict | None:
+        return self._get_raw_data()[0].config
 
     @property
     def final_train_metrics(self) -> dict[str, float]:
@@ -192,23 +202,23 @@ class BaseRunData:
     @property
     def step_time(self) -> float:
         """Mean step time in seconds. The first 10 entries are ignored."""
-        if "train/.step_time" not in self.logs.keys():
+        if "train/.step_time" not in self._get_logs().keys():
             LOGGER.warning(
                 f"Log key 'train/.step_time' not found in run '{self.name}'. Returning NaN."
             )
             return float("nan")
         return float(
-            self.logs["train/.step_time"]["train/.step_time"].iloc[-100:].mean()
+            self._get_logs()["train/.step_time"]["train/.step_time"].iloc[-100:].mean()
         )
 
     @property
     def num_runs(self) -> int:
-        return len(self._raw_data)
+        return len(self._get_raw_data())
 
     @property
     def runtime(self) -> float:
         """Runtime in seconds."""
-        return sum(run.runtime for run in self._raw_data)
+        return sum(run.runtime for run in self._get_raw_data())
 
     @property
     def model_checkpoint_paths(self) -> list[str]:
@@ -245,14 +255,17 @@ class BaseRunData:
             config_calc_run_data=config_calc_run_data,
         )
 
-        wandb_runs = sorted(wandb_runs, key=lambda x: x.created_at)
+        wandb_runs = sorted(wandb_runs, key=lambda x: cast(str, x.created_at))
 
         # combine all logs from multiple runs
-        logs = {}
-        log_keys = wandb_runs[0].logs.keys()
+        logs: dict[str, pd.DataFrame] = {}
+        first_run_logs = wandb_runs[0].logs
+        assert first_run_logs is not None, "The run logs are not set."
+        log_keys = first_run_logs.keys()
         for log_key in log_keys:
             key_logs = []
             for run in wandb_runs:
+                assert run.logs is not None, "The run logs are not set."
                 assert log_key in run.logs, (
                     f"Log key '{log_key}' not found in run '{run.name}'"
                 )
@@ -263,7 +276,7 @@ class BaseRunData:
 
         run_data.logs = logs
         run_data._raw_data = wandb_runs
-        run_data.run_id = "-".join(run.id for run in wandb_runs)
+        run_data.run_id = "-".join(cast(str, run.id) for run in wandb_runs)
 
         return run_data
 
@@ -276,6 +289,7 @@ class BaseRunData:
     @property
     def num_flops_training(self) -> float:
         """Number of FLOPs for the entire training run."""
+        assert self.num_total_flops_fwbw is not None, "FLOPs have not been counted."
         return self.num_total_flops_fwbw * self.global_batch_size * self.num_train_steps
 
     @property
@@ -292,6 +306,7 @@ class BaseRunData:
 
     @property
     def flops_per_sec(self) -> float:
+        assert self.num_total_flops_fwbw is not None, "FLOPs have not been counted."
         return self.num_total_flops_fwbw / self.step_time
 
     @property
@@ -311,6 +326,11 @@ class BaseRunData:
 
     def get_data_summary(self) -> dict[str, Any]:
         try:
+            assert (
+                self.num_total_flops_fwbw is not None
+                and self.num_linear_flops_fwbw is not None
+                and self.num_seq_mix_flops_fwbw is not None
+            ), "FLOPs have not been counted."
             return {
                 "name": self.name,
                 "run_tag": self.run_tag,
@@ -352,7 +372,7 @@ class BaseRunData:
             }
         except Exception as e:
             LOGGER.warning(
-                f"Could not create data summary for run {self.name}, first id={self._raw_data[0].id}. Error: {e}"
+                f"Could not create data summary for run {self.name}, first id={self._get_raw_data()[0].id}. Error: {e}"
             )
             LOGGER.debug(traceback.format_exc())
             return {
@@ -367,8 +387,8 @@ def convert_to_run_data(
     wandb_run_data_runs: list[WandBRunData],
     run_data_class: type[BaseRunData],
     run_tag: str | None = None,
-    config_calc_run_data: RunDataCalcConfig = None,
-    group_runs_by: Literal["none", "name"] = True,
+    config_calc_run_data: RunDataCalcConfig | None = None,
+    group_runs_by: Literal["none", "name"] = "name",
 ) -> list[BaseRunData]:
     """
     Converts a list of WandBRunData objects to a list of RunData objects.
@@ -417,8 +437,8 @@ def convert_to_run_data(
 def convert_to_run_data_dict(
     wandb_run_data_dict: dict[str, list[WandBRunData]],
     run_data_class: type[BaseRunData],
-    config_calc_run_data: RunDataCalcConfig = None,
-    group_runs_by: Literal["none", "name"] = True,
+    config_calc_run_data: RunDataCalcConfig | None = None,
+    group_runs_by: Literal["none", "name"] = "name",
 ) -> dict[str, list[BaseRunData]]:
     run_data_dict = {}
     for run_tag, wandb_runs in wandb_run_data_dict.items():

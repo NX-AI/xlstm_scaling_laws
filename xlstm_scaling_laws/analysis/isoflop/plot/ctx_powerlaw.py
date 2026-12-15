@@ -13,7 +13,7 @@ from .common import get_context_styledict_with_colors, get_isoflop_styledict_wit
 def create_ctx_powerlaw_plot(
     plot_type: Literal["num_tokens_training", "num_params"],
     x_col: str = "flops_mean",
-    y_col: str = "val/.dclm_loss",
+    y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     flop_range_for_powerlaw_fit: tuple[float, float] | None = (5e18, 2e20),
     flop_range_for_powerlaw_plot: tuple[float, float] = (5e18, 1e20),
     flop_range_for_powerlaw_filter: tuple[float, float] | None = (5e18, 0.5e20),
@@ -138,6 +138,8 @@ def create_ctx_powerlaw_plot(
 
         handles, labels = ax.get_legend_handles_labels()
         by_label = dict(zip(labels, handles))
+        assert legend_order is not None, "legend_order must be provided."
+        assert legend_kwargs is not None, "legend_kwargs must be provided."
         sorted_labels = []
         for label_ord in legend_order:
             for label in by_label.keys():

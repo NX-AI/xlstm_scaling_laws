@@ -1,3 +1,5 @@
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 
@@ -50,7 +52,7 @@ def _fit_powerlaw_params_for_plot(
 
 
 def create_scaling_law_parameters_dataframe(
-    y_col: str = "val/.dclm_loss",
+    y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     fit_in_log_space: bool = True,
 ) -> pd.DataFrame:
     """
@@ -66,7 +68,11 @@ def create_scaling_law_parameters_dataframe(
     results: list[pd.DataFrame] = []
 
     first_two_fit_range = (5e18, 2e20)
-    for plot_type in ["num_params", "num_tokens_training"]:
+    plot_types: list[Literal["num_params", "num_tokens_training"]] = [
+        "num_params",
+        "num_tokens_training",
+    ]
+    for plot_type in plot_types:
         polyfit_8192_df = get_isoflop_polyfits_for_ctx(
             context_length=8192,
             x_col=plot_type,
@@ -84,7 +90,7 @@ def create_scaling_law_parameters_dataframe(
         )
 
     ctx_fit_range = (5e18, 5e19)
-    for plot_type in ["num_params", "num_tokens_training"]:
+    for plot_type in plot_types:
         all_ctx_polyfits_df = get_isoflop_polyfits_for_all_ctx(
             x_col=plot_type,
             y_col=y_col,

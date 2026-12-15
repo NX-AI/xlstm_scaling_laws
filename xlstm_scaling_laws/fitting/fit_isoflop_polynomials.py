@@ -116,7 +116,7 @@ def generate_isoflop_polynomial_fits(
     if isoflop_tags is None:
         isoflop_tags = isoflop_df[isoflop_tag_col].unique()
 
-    fits = {}
+    fits: dict[str, dict[str, Any]] = {}
     for isoflop_tag in isoflop_tags:
         isoflop_tag_df = isoflop_df[isoflop_df[isoflop_tag_col] == isoflop_tag]
         isoflop_mean = isoflop_tag_df[flops_training_col].mean(axis=0)
@@ -146,7 +146,7 @@ def generate_isoflop_polynomial_fits(
 
 
 def create_isoflop_polyfit_summary_df(
-    isoflop_polyfit_res_dict: dict[str, tuple[np.ndarray, np.ndarray, dict[str, Any]]],
+    isoflop_polyfit_res_dict: dict[str, dict[str, Any]],
     unapply_log10_to_x: bool = True,
 ) -> pd.DataFrame:
     isoflop_rows = []
@@ -187,7 +187,7 @@ def plot_isoflop_polynomial_fits(
     ax: Axes,
     isoflop_df: pd.DataFrame,
     isoflop_polyfit_df: pd.DataFrame,
-    style_dicts: dict[str, dict[str, dict]] = {},
+    style_dicts: dict[Any, dict[str, Any]] = {},
     x_col: str = "num_tokens_training",
     num_points: int = 250,
     isoflop_tags: list[str] | None = None,
