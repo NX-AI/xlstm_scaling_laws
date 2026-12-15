@@ -139,9 +139,8 @@ def plot_powerlaw_fits(
     xlim: tuple[float, float] = (1e17, 1e23),
     model_type_alpha_override: dict[str, float] | None = None,
     add_fit_result_to_legend_label: bool = True,
-    plot_type: Literal[
-        "num_tokens_training", "num_params"
-    ] = None,  # only used for legend label
+    plot_type: Literal["num_tokens_training", "num_params"]
+    | None = None,  # only used for legend label
     legend_kwargs: dict[str, Any] | None = {},
     num_points: int = 100,
 ) -> Axes:

@@ -11,7 +11,7 @@ Collects the results of the optimization and returns them in a pandas DataFrame.
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Literal, Optional
+from typing import Any, Literal, Optional, Protocol
 
 import numpy as np
 import pandas as pd
@@ -26,6 +26,14 @@ ObjFuncConfig = Any
 ValFuncConfig = Any
 
 
+class ObjectiveFuncGenerator(Protocol):
+    """Creates the objective function (and its data) for a config, optionally for a bootstrap sample."""
+
+    def __call__(
+        self, config: Any, bootstrap_seed: int = ...
+    ) -> tuple[Callable, pd.DataFrame]: ...
+
+
 @dataclass
 class OptimizationConfig:
     objective_func_config: ObjFuncConfig = None
@@ -34,7 +42,7 @@ class OptimizationConfig:
     validation_func_config: ValFuncConfig = None
     """The configuration for the validation function to be used for the optimization."""
 
-    initialization_grid: dict[str, list[float]] = None
+    initialization_grid: dict[str, list[float]] | None = None
     """The grid of initialization values to be used for the optimization."""
 
     num_bootstrap_samples: int = -1
@@ -58,12 +66,9 @@ class OptimizationConfig:
 
 def run_optimization(
     config: OptimizationConfig,
-    objective_func_generator: Callable[
-        [ObjFuncConfig, int | None], tuple[Callable, pd.DataFrame]
-    ],
-    validation_func_generator: Callable[
-        [ObjFuncConfig, ValFuncConfig], Callable
-    ] = None,
+    objective_func_generator: ObjectiveFuncGenerator,
+    validation_func_generator: Callable[[ObjFuncConfig, ValFuncConfig], Callable]
+    | None = None,
 ) -> pd.DataFrame:
     """Run the optimization for the given configuration.
 
@@ -97,6 +102,8 @@ def run_optimization(
         LOGGER.info("No validation functions will be used.")
 
     # Generate the initialization grid
+    if config.initialization_grid is None:
+        raise ValueError("config.initialization_grid must be set.")
     initializations = generate_initialization_sweep(config.initialization_grid)
     LOGGER.info(f"Generated {len(initializations)} initializations.")
 
@@ -113,7 +120,9 @@ def run_optimization(
         bootstrap_seeds = None
         LOGGER.info("No bootstrapping will be used.")
 
-    optim_results: list[tuple[int, int, dict[str, float], spopt.OptimizeResult]] = []
+    optim_results: list[
+        tuple[int, int, dict[str, float], spopt.OptimizeResult, dict[str, Any]]
+    ] = []
 
     def _minimize(func) -> spopt.OptimizeResult:
         """Wrapper for the scipy.optimize.minimize or least squares function."""
@@ -187,7 +196,9 @@ def run_optimization(
 
 
 def _create_optim_result_summary_df(
-    optim_results: list[tuple[int, int, dict[str, float], spopt.OptimizeResult]],
+    optim_results: list[
+        tuple[int, int, dict[str, float], spopt.OptimizeResult, dict[str, Any]]
+    ],
 ) -> pd.DataFrame:
     def _optim_res_to_dict(optim_res: spopt.OptimizeResult) -> dict[str, float]:
         return {

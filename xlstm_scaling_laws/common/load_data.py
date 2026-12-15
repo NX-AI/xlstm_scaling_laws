@@ -47,7 +47,7 @@ def get_default_run_data_calc_config(
 def load_run_data(
     wandb_run_data_dict_file: Path | dict,
     run_data_class: type[BaseRunData],
-    group_runs_by: str = "name",
+    group_runs_by: Literal["none", "name"] = "name",
     config_calc_run_data: RunDataCalcConfig = get_default_run_data_calc_config(
         attention_flop_calc_mode="chinchilla",
         mlstm_fw_flop_calc_mode="first",
@@ -96,7 +96,7 @@ def load_run_summary_table(
         attention_flop_calc_mode="chinchilla",
         mlstm_fw_flop_calc_mode="first",
     ),
-    group_runs_by: str = "name",
+    group_runs_by: Literal["none", "name"] = "name",
 ) -> pd.DataFrame:
     run_data_dict = load_run_data(
         wandb_run_data_dict_file=wandb_run_data_dict_file,

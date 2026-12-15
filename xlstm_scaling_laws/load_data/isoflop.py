@@ -13,7 +13,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def create_isoflop_data_table(
-    data_specifier: RunDataSet = "isoflop_mlstm_ctx8192",
+    data_specifier: RunDataSet | str = "isoflop_mlstm_ctx8192",
     attention_flop_calc_mode: Literal["chinchilla", "distill_scaling"] | None = None,
     mlstm_fw_flop_calc_mode: Literal["first", "tfla"] = "first",
 ) -> pd.DataFrame:

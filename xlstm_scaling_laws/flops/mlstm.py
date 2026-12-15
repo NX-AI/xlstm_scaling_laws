@@ -386,7 +386,7 @@ def count_model_flops_bw_mlstm_cell_only(
         total_mlstm_cell_bw_flops,
         recurrent_mlstm_cell_bw_flops,
         parallel_mlstm_cell_bw_flops,
-    ) = count_flops_mlstm_cell_chunkwise_bw__tfla(
+    ) = count_flops_mlstm_cell_chunkwise_bw__tfla(  # type: ignore[call-arg]  # TODO(maintainer): factor_sig/factor_log are required but not passed (TypeError at runtime); the values to use are a modelling choice
         chunk_size=chunk_size,
         num_chunks=num_chunks,
         d_qk=d_qk,

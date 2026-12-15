@@ -1,7 +1,7 @@
 import copy
-import pathlib as Path
 from collections import defaultdict
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -130,7 +130,7 @@ def calculate_num_train_steps_per_isoflop(
         dict[str, dict]: A dictionary containing the model configuration with the number of training steps per iso-flop.
     """
 
-    train_length_per_iso_flop: dict[str, list[int]] = {}
+    train_length_per_iso_flop: dict[str, dict[str, Any]] = {}
     iso_flop_array = np.array(iso_flop_counts)
 
     # check that the context length and default context lengths are multiples of each other
@@ -206,7 +206,7 @@ def calculate_num_train_steps_per_isoflop(
         else:
             model_tag = f"nb{model_kwargs['num_blocks']}_ed{model_kwargs['embedding_dim']}_hd{model_kwargs['head_dim']}_pf{model_kwargs['proj_factor_ffn']}"
 
-        result_dict = {
+        result_dict: dict[str, Any] = {
             "num_params in M": model_kwargs["num_params"] / 1e6,
             "num_flops_fwbw in 1e12": model_kwargs["num_flops_fwbw"] / 1e12,
             "global_batch_size": global_batch_size_for_model,
@@ -292,7 +292,7 @@ def generate_iso_configs_mlstm(
     model_name_template: str = "mLSTMv1_{sizename}",
     valevery_steps: int = 500,
     run_valevery_steps: int | None = None,
-) -> dict[str, str]:
+) -> dict[str, list[str]]:
     """Generate the config files for the mlstm isoflop runs.
     Deprecated: kept for backwards compatibility. Please use `generate_iso_configs_mlstm_ctx` instead.
 
@@ -341,7 +341,7 @@ def generate_iso_configs_mlstm_ctx(
     valevery_steps: int = 500,
     run_valevery_steps: int | None = None,
     num_gpus_per_node: int = 8,
-) -> dict[str, str]:
+) -> dict[str, list[str]]:
     """Generate the config files for the mlstm isoflop runs.
 
     Args:
@@ -399,7 +399,7 @@ def generate_iso_configs_llama(
     valevery_steps: int = 500,
     run_valevery_steps: int | None = None,
     num_gpus_per_node: int = 8,
-) -> dict[str, str]:
+) -> dict[str, list[str]]:
     """Generate the config files for the llama isoflop runs.
 
     Args:

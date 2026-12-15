@@ -126,7 +126,7 @@ class HoffmannScalingLawObjectiveConfig:
     experiment_set_split: Literal["all", "all_butlong7b", "long7b"] = "all_butlong7b"
     """The experiment set split to use for the scaling law. Can be "all", "all_butlong7b" or "long7b"."""
 
-    token_param_range: list[float, float] | None = None
+    token_param_range: list[float] | None = None
     """The range of token param ratios to use for the scaling law. Can be None or a list of two floats.
     If None, the full range is used.
     If a list of two floats, the range is used to filter the data.

@@ -27,6 +27,7 @@ class WandBRunData:
         """Runtime in seconds.
         If the runtime is not available, return NaN.
         """
+        assert self.summary is not None, "summary is not set."
         try:
             return self.summary["_runtime"]
         except KeyError:
@@ -35,11 +36,13 @@ class WandBRunData:
     @property
     def num_nodes(self) -> int:
         """Number of nodes."""
+        assert self.metadata is not None, "metadata is not set."
         return int(self.metadata["slurm"]["job_num_nodes"])
 
     @property
     def num_gpus_per_node(self) -> int:
         """Number of GPUs per node."""
+        assert self.metadata is not None, "metadata is not set."
         return len(self.metadata["slurm"]["job_gpus"].split(","))
 
     def __repr__(self):
@@ -48,7 +51,7 @@ class WandBRunData:
     @staticmethod
     def from_api(
         wandb_run: Any,
-        log_keys: list[str] = None,
+        log_keys: list[str] | None = None,
         samples: int = int(1e6),
         x_axis: str = "_step",
     ) -> "WandBRunData":
@@ -61,6 +64,7 @@ class WandBRunData:
         config = copy.deepcopy(wandb_run.config)
         metadata = copy.deepcopy(wandb_run.metadata)
         summary = copy.deepcopy(wandb_run.summary._json_dict)
+        logs: dict[str, pd.DataFrame]
         if log_keys is not None:
             logs = {}
             for key in log_keys:
@@ -89,9 +93,9 @@ class WandBRunData:
 
 def download_wandb_run_data(
     path: str,
-    filters: dict = None,
-    order: str = None,
-    log_keys: list[str] = None,
+    filters: dict | None = None,
+    order: str | None = None,
+    log_keys: list[str] | None = None,
     samples: int = int(1e6),
     x_axis: str = "_step",
 ) -> list[WandBRunData]:
@@ -113,13 +117,14 @@ def download_wandb_run_data(
 def download_wandb_run_data_per_tag(
     path: str,
     tags: list[str | list[str]],  # enable filtering by one or more tags
-    order: str = None,
-    log_keys: list[str] = None,
+    order: str | None = None,
+    log_keys: list[str] | None = None,
     samples: int = int(1e6),
     x_axis: str = "_step",
 ) -> dict[str, list[WandBRunData]]:
     wandb_runs = {}
     for tag in tqdm(tags):
+        filters: dict[str, Any]
         if isinstance(tag, list):
             filter_list = [{"tags": {"$in": [t]}} for t in tag]
             filters = {"$and": filter_list}

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Literal
+from typing import Literal, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -54,7 +54,7 @@ def get_pareto_frontier_single_plot(
     experiment_set_plot_data_points: Literal[
         "all", "tokenparam", "isoflop"
     ] = "tokenparam",
-    datapoints_num_param_selection: dict[str, list[float]] | None = {
+    datapoints_num_param_selection: dict[str, list[float]] = {
         "mlstm": [
             164110224.0,
             406856896.0,
@@ -114,17 +114,17 @@ def get_pareto_frontier_single_plot(
         "num_tokens": None,
         "num_flops": None,
     },
-    x_axis_tick_labels: dict[str, list[str] | None] = {
+    x_axis_tick_labels: dict[str, list[int] | list[str] | None] = {
         "token_param_ratio": [2, 10, 20, 50, 100, 200, 500, 1000, 2000],
         "num_tokens": None,
         "num_flops": None,
     },
-    xlim: dict[str, tuple[float, float]] | None = {
+    xlim: dict[str, tuple[float, float] | None] | None = {
         "token_param_ratio": (10.0, 3000.0),
         "num_tokens": None,
         "num_flops": (1.5e18, 1.5e23),
     },
-    ylim: dict[str, tuple[float, float]] | None = {
+    ylim: dict[str, tuple[float, float] | None] | None = {
         "token_param_ratio": (2.06, 3.44),
         "num_tokens": None,
         "num_flops": (2.06, 3.44),
@@ -231,11 +231,14 @@ def get_pareto_frontier_single_plot(
             **data_points_style_dict[model_type_key],
         )
 
+        # the filled region requires xlim and ylim (a missing xlim/ylim raised a TypeError here)
+        ylim_mode = cast(dict[str, tuple[float, float]], ylim)[x_axis_mode]
+        xlim_mode = cast(dict[str, tuple[float, float]], xlim)[x_axis_mode]
         fill_points = np.vstack(
             [
-                np.array([pareto_points[0, 0], ylim[x_axis_mode][1]]),
+                np.array([pareto_points[0, 0], ylim_mode[1]]),
                 pareto_points,
-                np.array([xlim[x_axis_mode][1], pareto_points[-1, 1]]),
+                np.array([xlim_mode[1], pareto_points[-1, 1]]),
             ]
         )
 

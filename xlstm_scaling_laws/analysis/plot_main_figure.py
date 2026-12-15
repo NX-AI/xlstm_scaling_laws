@@ -85,7 +85,8 @@ def get_main_figure_plot(
 
     e_hand, e_lab = Patch(color="none"), " " * 12
 
-    handles, labels = [], []
+    handles: list[Any] = []
+    labels: list[str] = []
 
     def _add_empty_row(handles, labels, override_e_lab=None):
         handles.append(e_hand)

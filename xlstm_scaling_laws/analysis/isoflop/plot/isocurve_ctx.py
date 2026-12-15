@@ -20,12 +20,12 @@ def get_isoflop_ctx_plot(
     x_col: Literal["num_tokens_training", "num_params"] = "num_tokens_training",
     y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     seaborn_color_palette: str = "deep",
-    isoflop_style_dicts: dict[str, dict[str, dict]] | None = None,
-    model_type_datapoints_style_dicts: dict[str, dict[str, dict]] = {
+    isoflop_style_dicts: dict[str, dict[str, Any]] | None = None,
+    model_type_datapoints_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"marker": "x"},
         "mlstm_v1": {"marker": "o"},
     },
-    model_type_polyfit_style_dicts: dict[str, dict[str, dict]] = {
+    model_type_polyfit_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"linestyle": "dashed"},
         "mlstm_v1": {"linestyle": "solid"},
     },
@@ -125,10 +125,10 @@ def get_isoflop_ctx_plot(
             Patch(color="none", label=r"$\mathbf{Compute}$"),
         ]
         # extract the unique isoflop tags from the legend labels
-        isoflop_tags = {
+        isoflop_tag_set = {
             float(label.split("_")[1]) for label in legend_label_handle_map.keys()
         }
-        isoflop_tags = sorted(isoflop_tags)
+        isoflop_tags = sorted(isoflop_tag_set)
         # extract the colors for each isoflop tag
         for isoflop in isoflop_tags:
             color = legend_label_handle_map[f"fit_{isoflop}_mlstm_v1"]._color
@@ -142,10 +142,10 @@ def get_isoflop_ctx_plot(
             Patch(color="none", label=r"$\mathbf{Training \ Runs}$"),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_datapoints_style_dicts.get(model_tag, {}).get(
@@ -171,10 +171,10 @@ def get_isoflop_ctx_plot(
             Patch(color="none", label=r"$\mathbf{FLOP \ Optima}$"),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_optimum_style_dicts.get(model_tag, {}).get(
@@ -216,12 +216,12 @@ def get_isoflop_powerlaw_ctx_plot(
     x_col: Literal["num_tokens_training", "num_params"] = "num_tokens_training",
     y_col: Literal["val/.dclm_loss", "train/.loss_mean"] = "val/.dclm_loss",
     seaborn_color_palette: str = "deep",
-    isoflop_style_dicts: dict[str, dict[str, dict]] | None = None,
-    model_type_datapoints_style_dicts: dict[str, dict[str, dict]] = {
+    isoflop_style_dicts: dict[str, dict[str, Any]] | None = None,
+    model_type_datapoints_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"marker": "x"},
         "mlstm_v1": {"marker": "o"},
     },
-    model_type_polyfit_style_dicts: dict[str, dict[str, dict]] = {
+    model_type_polyfit_style_dicts: dict[str, dict[str, Any]] = {
         "llama": {"linestyle": "dashed"},
         "mlstm_v1": {"linestyle": "solid"},
     },
@@ -380,10 +380,10 @@ def get_isoflop_powerlaw_ctx_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique isoflop tags from the legend labels
-        isoflop_tags = {
+        isoflop_tag_set = {
             float(label.split("_")[1]) for label in legend_label_handle_map.keys()
         }
-        isoflop_tags = sorted(isoflop_tags)
+        isoflop_tags = sorted(isoflop_tag_set)
         # extract the colors for each isoflop tag
         for isoflop in isoflop_tags:
             color = legend_label_handle_map[f"fit_{isoflop}_mlstm_v1"]._color
@@ -398,10 +398,10 @@ def get_isoflop_powerlaw_ctx_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_datapoints_style_dicts.get(model_tag, {}).get(
@@ -428,10 +428,10 @@ def get_isoflop_powerlaw_ctx_plot(
             Patch(color="none", label=" " * 17),
         ]
         # extract the unique model tags from the legend labels
-        model_tags = {
+        model_tag_set = {
             "_".join(label.split("_")[2:]) for label in legend_label_handle_map.keys()
         }
-        model_tags = sorted(model_tags)
+        model_tags = sorted(model_tag_set)
         # extract the colors for each model tag
         for model_tag in model_tags:
             marker = model_type_optimum_style_dicts.get(model_tag, {}).get(

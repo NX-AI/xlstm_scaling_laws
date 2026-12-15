@@ -9,9 +9,9 @@ as reference for the plot (https://arxiv.org/abs/2401.00448).
 """
 
 import copy
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from itertools import cycle
-from typing import Literal
+from typing import Any, Literal
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -356,7 +356,7 @@ def plot_parametric_loss_fit(
     },
     num_points: int = 250,
     token_param_ratio_range: tuple[float, float] = (11.0, 2500.0),
-    sclaw_func_linestyles: list[str] = [
+    sclaw_func_linestyles: Sequence[str | tuple[int, tuple[int, ...]]] = [
         "solid",
         "dashed",
         "dotted",
@@ -399,23 +399,23 @@ def plot_parametric_loss_fit(
         "num_tokens": None,
         "num_flops": None,
     },
-    x_axis_tick_labels: dict[str, list[str] | None] = {
+    x_axis_tick_labels: dict[str, list[int] | list[str] | None] = {
         "token_param_ratio": [2, 10, 20, 50, 100, 200, 500, 1000, 2000],
         "num_tokens": None,
         "num_flops": None,
     },
-    xlim: dict[str, tuple[float, float]] | None = {
+    xlim: dict[str, tuple[float, float] | None] | None = {
         "token_param_ratio": (10.0, 3000.0),
         "num_tokens": None,
         "num_flops": (1.5e18, 1.5e23),
     },
-    ylim: dict[str, tuple[float, float]] | None = {
+    ylim: dict[str, tuple[float, float] | None] | None = {
         "token_param_ratio": (2.06, 3.44),
         "num_tokens": None,
         "num_flops": (2.06, 3.44),
     },
     y_axis_label: str = "Validation Loss",
-    legend_kwargs: dict[str, str] | None = {
+    legend_kwargs: dict[str, Any] | None = {
         "loc": "upper left",
         "bbox_to_anchor": (1.1, 1),
         "fontsize": 8,

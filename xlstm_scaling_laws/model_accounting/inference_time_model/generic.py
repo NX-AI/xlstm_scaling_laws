@@ -1,15 +1,25 @@
 from collections.abc import Callable
 from functools import partial
-from typing import Literal, TypeAlias, Union
+from typing import Any, Literal, Protocol, TypeAlias, Union, cast
 
 import numpy as np
 
 CountType: TypeAlias = Union[float, int, np.ndarray]
-CountArgs: TypeAlias = dict[str, CountType]
-CountFn: TypeAlias = Callable[[CountArgs], CountType]
+CountArgs: TypeAlias = dict[str, CountType | None]
+# A count function (FLOPs or memops). It is called with the entries of the `CountArgs` as keyword arguments.
+CountFn: TypeAlias = Callable[..., CountType]
+# The result of a runtime model, e.g. with the keys `runtime`, `arithmetic_intensity`, `flops_algo`, ...
+RuntimeResult: TypeAlias = dict[str, CountType]
 
 
-RuntimeModel: TypeAlias = Callable[[CountFn, CountFn, CountArgs, CountArgs], Callable]
+class RuntimeModel(Protocol):
+    def __call__(
+        self,
+        fn_flops_algo: CountFn,
+        fn_memops_algo: CountFn,
+        count_args: CountArgs,
+        runtime_model_args: CountArgs,
+    ) -> RuntimeResult: ...
 
 
 def roofline_model(arithmetic_intensity, alpha, beta):
@@ -78,10 +88,12 @@ def _softmax_stable(x1: float, x2: float, rho: float) -> float:
     return softmax
 
 
-def _get_runtime_model_arg_or_offset(
-    count_args: CountArgs, key: str
-) -> CountType | None:
-    """Get a count argument from the count_args dictionary."""
+def _get_runtime_model_arg_or_offset(count_args: CountArgs, key: str) -> Any:
+    """Get a count argument from the count_args dictionary.
+
+    Returns None if the argument is missing or None. This is fine for runtime models that do not use
+    the argument, but using a None value in the computation raises an error.
+    """
     if key not in count_args:
         return None
 
@@ -89,7 +101,7 @@ def _get_runtime_model_arg_or_offset(
     if offset is None:
         return count_args[key]
 
-    return count_args[key] + offset
+    return cast(CountType, count_args[key]) + offset
 
 
 def runtime_model_attainable_flops_logsumexp(
@@ -97,7 +109,7 @@ def runtime_model_attainable_flops_logsumexp(
     fn_memops_algo: CountFn,
     count_args: CountArgs,
     runtime_model_args: CountArgs,
-) -> CountType:
+) -> RuntimeResult:
     assert "rho" in runtime_model_args, "Runtime model args must include 'rho'"
     assert "alpha" in runtime_model_args, "Runtime model args must include 'alpha'"
     assert "beta" in runtime_model_args, "Runtime model args must include 'beta'"
@@ -138,7 +150,7 @@ def runtime_model_attainable_flops_min(
     fn_memops_algo: CountFn,
     count_args: CountArgs,
     runtime_model_args: CountArgs,
-) -> CountType:
+) -> RuntimeResult:
     assert "alpha" in runtime_model_args, "Runtime model args must include 'alpha'"
     assert "beta" in runtime_model_args, "Runtime model args must include 'beta'"
 
@@ -177,9 +189,13 @@ def _runtime_model_linear_flops_memops_generic(
     count_args: CountArgs,
     runtime_model_args: CountArgs,
     mode: Literal[
-        "flops", "memops", "max_flops_memops", "sum_flops_memops"
+        "flops",
+        "memops",
+        "max_flops_memops",
+        "sum_flops_memops",
+        "smooth_max_flops_memops",
     ] = "max_flops_memops",
-) -> CountType:
+) -> RuntimeResult:
     # Accelerator FLOP speed: maximum FLOPs / second of the GPU
     alpha = _get_runtime_model_arg_or_offset(runtime_model_args, "alpha")
     # Accelerator memory bandwidth: maximum bytes / second of the GPU
@@ -233,9 +249,13 @@ def _runtime_model_log_linear_flops_memops_generic(
     count_args: CountArgs,
     runtime_model_args: CountArgs,
     mode: Literal[
-        "flops", "memops", "max_flops_memops", "sum_flops_memops"
+        "flops",
+        "memops",
+        "max_flops_memops",
+        "sum_flops_memops",
+        "smooth_max_flops_memops",
     ] = "max_flops_memops",
-) -> CountType:
+) -> RuntimeResult:
     # Accelerator FLOP speed: maximum FLOPs / second of the GPU
     alpha = _get_runtime_model_arg_or_offset(runtime_model_args, "alpha")
     # Accelerator memory bandwidth: maximum bytes / second of the GPU
@@ -290,7 +310,7 @@ def runtime_model_log_attainable_flops_min(
     fn_memops_algo: CountFn,
     count_args: CountArgs,
     runtime_model_args: CountArgs,
-) -> CountType:
+) -> RuntimeResult:
     assert "alpha" in runtime_model_args, "Runtime model args must include 'alpha'"
     assert "beta" in runtime_model_args, "Runtime model args must include 'beta'"
     assert "eps" in runtime_model_args, "Runtime model args must include 'eps'"
@@ -326,7 +346,7 @@ def runtime_model_log_attainable_flops_logsumexp(
     fn_memops_algo: CountFn,
     count_args: CountArgs,
     runtime_model_args: CountArgs,
-) -> CountType:
+) -> RuntimeResult:
     assert "rho" in runtime_model_args, "Runtime model args must include 'rho'"
     assert "alpha" in runtime_model_args, "Runtime model args must include 'alpha'"
     assert "beta" in runtime_model_args, "Runtime model args must include 'beta'"

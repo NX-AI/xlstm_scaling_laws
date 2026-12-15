@@ -16,23 +16,23 @@ def create_compare_line_plot(
     compare_parameter_val_selection: list[Any] = [],
     style_dict: dict[str, dict[str, Any]] = {},
     fallback_style_dict: dict[str, Any] = dict(),
-    title: str = None,
+    title: str | None = None,
     y_label: str = "",
     x_label: str = "",
-    ax: Axes = None,
+    ax: Axes | None = None,
     grid_alpha: float = 0.3,
-    xticks: list[float] = None,
-    yticks: list[float] = None,
-    ylim: tuple[float, float] = (),
-    xlim: tuple[float, float] = (),
+    xticks: list[float] | None = None,
+    yticks: list[float] | None = None,
+    ylim: tuple[float, float] | tuple[()] = (),
+    xlim: tuple[float, float] | tuple[()] = (),
     legend_label_mode: Literal[
         "include_compare_param_name", "label_name_only"
     ] = "label_name_only",
     legend_args: dict[str, Any] = dict(loc="lower left", bbox_to_anchor=(1.0, 0.0)),
-    legend_order: list[str] = None,
+    legend_order: list[str] | None = None,
     figsize=(2 * 12 * 1 / 2.54, 2 * 8 * 1 / 2.54),
-    yscale: str = None,
-    xscale: str = None,
+    yscale: str | None = None,
+    xscale: str | None = None,
 ) -> Figure:
     """Function for creating a sweep summary plot.
     Allows for selecting the x- and y-axis parameters separately.

@@ -77,22 +77,26 @@ def run_fit_grid(
     fit_gamma: bool = True,
     context_length: int = 8192,
     # fixed (default) params
-    target_loss: str = "val",
+    target_loss: Literal["train", "val"] = "val",
     optimization_method: str = optimization_method,
     optimization_kwargs: dict = optimization_kwargs,
     init_grid_with_gamma: dict = init_grid_with_gamma,
     init_grid_without_gamma: dict = init_grid_without_gamma,
     num_bootstrap_samples: int = -1,
 ) -> dict[str, dict[str, dict[str, pd.DataFrame]]]:
-    model_types = ["mlstm", "llama"]
-    experiment_sets = ["all", "tokenparam", "isoflop"]
-    token_param_ranges = [
+    model_types: list[Literal["mlstm", "llama"]] = ["mlstm", "llama"]
+    experiment_sets: list[Literal["all", "tokenparam", "isoflop"]] = [
+        "all",
+        "tokenparam",
+        "isoflop",
+    ]
+    token_param_ranges: list[list[float]] = [
         [0, 100],
         [0, 300],
         [0, 5000],
     ]  # the last one is the full range
 
-    def _tok_param_range_to_str(token_param_range: list[float, float]) -> str:
+    def _tok_param_range_to_str(token_param_range: list[float]) -> str:
         return f"{token_param_range[0]}-{token_param_range[1]}"
 
     init_grid = init_grid_with_gamma if fit_gamma else init_grid_without_gamma
@@ -104,15 +108,15 @@ def run_fit_grid(
     LOGGER.info(f"Experiment sets: {experiment_sets}")
     LOGGER.info(f"Token param ranges: {token_param_ranges}")
 
-    total_fit_grid_dict = {}
+    total_fit_grid_dict: dict[str, dict[str, dict[str, pd.DataFrame]]] = {}
     for i, model_type in enumerate(model_types):
         LOGGER.info(f"Running model_type ({i + 1}/{len(model_types)}): {model_type}")
-        model_fit_grid_dict = {}
+        model_fit_grid_dict: dict[str, dict[str, pd.DataFrame]] = {}
         for j, experiment_set in enumerate(experiment_sets):
             LOGGER.info(
                 f"Running experiment_set ({j + 1}/{len(experiment_sets)}): {experiment_set}"
             )
-            experiment_set_fit_grid_dict = {}
+            experiment_set_fit_grid_dict: dict[str, pd.DataFrame] = {}
             for k, token_param_range in enumerate(token_param_ranges):
                 LOGGER.info(
                     f"Running token_param_range ({k + 1}/{len(token_param_ranges)}): {token_param_range}"
@@ -162,7 +166,7 @@ def run_fit_grid(
 
 def filename_from_params(
     use_logsumexp: bool,
-    huber_delta: float,
+    huber_delta: float | str,
     fit_gamma: bool,
     context_length: int,
     prefix: str = "",
@@ -172,7 +176,7 @@ def filename_from_params(
 
 def params_from_filename(filename: str) -> dict[str, Any]:
     # filename = "fit_grid__uselogsumexp-{use_logsumexp}_huberdelta-{huber_delta}_fitgamma-{fit_gamma}_ctx-{context_length}.pkl"
-    params = {}
+    params: dict[str, Any] = {}
     params["use_logsumexp"] = filename.split("uselogsumexp-")[1].split("_")[0] == "True"
     params["huber_delta"] = float(filename.split("huberdelta-")[1].split("_")[0])
     params["fit_gamma"] = filename.split("fitgamma-")[1].split("_")[0] == "True"
@@ -328,7 +332,7 @@ def load_scaling_law_fit_grid_result(
 def combine_fit_grid_results_into_df(
     grid_result: dict[str, dict[str, dict[str, pd.DataFrame]]],
     topk: int = -1,
-    sort_by_col: tuple[str] = ("optim_results", "loss"),
+    sort_by_col: tuple[str, ...] = ("optim_results", "loss"),
     ascending: bool = True,
 ) -> pd.DataFrame:
     """

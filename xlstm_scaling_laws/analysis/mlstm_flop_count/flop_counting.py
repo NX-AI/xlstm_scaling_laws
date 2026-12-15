@@ -98,7 +98,7 @@ def make_mlstm_fw_flop_comparison(
         ),
     ]
 
-    flop_param_dict = {}
+    flop_param_dict: dict[str, dict[str, float]] = {}
     for model_key, model_dict in model_config_dict.items():
         flop_param_dict[model_key] = {}
         # add model flop counts fw
@@ -205,7 +205,7 @@ def make_mlstm_fwbw_flop_bw_apporox_comparison(
         ),
     ]
 
-    flop_param_dict = {}
+    flop_param_dict: dict[str, dict[str, float]] = {}
     for model_key, model_dict in model_config_dict.items():
         flop_param_dict[model_key] = {}
         # add model flop counts fw
@@ -258,7 +258,7 @@ def make_mlstm_fw_flop_comparison_with_approximations(
         ),
     ]
 
-    flop_param_dict = {}
+    flop_param_dict: dict[str, dict[str, float]] = {}
     for model_key, model_dict in model_config_dict.items():
         flop_param_dict[model_key] = {}
         # add model flop counts fw

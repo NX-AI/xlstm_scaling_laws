@@ -1,7 +1,7 @@
 import logging
 import traceback
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from .common.base_run_data import BaseRunData, RunDataCalcConfig
 from .common.wandb_run_data import WandBRunData
@@ -46,7 +46,10 @@ class RunData(BaseRunData):
         8.5K    ./metrics
         15G     .
         """
-        return [wbrun.metadata["root"] for wbrun in self._raw_data]
+        return [
+            cast(dict[str, Any], wbrun.metadata)["root"]
+            for wbrun in self._get_raw_data()
+        ]
 
     @classmethod
     def create_run_data_from_wandb_run_data(
@@ -66,8 +69,13 @@ class RunData(BaseRunData):
 def create_run_data_from_wandb_run_data(
     raw_run_data: WandBRunData,
     run_tag: str | None = None,
-    config_calc_run_data: RunDataCalcConfig = None,
+    config_calc_run_data: RunDataCalcConfig | None = None,
 ) -> RunData:
+    raw_config = raw_run_data.config
+    raw_summary = raw_run_data.summary
+    assert raw_config is not None, "The run config is not set."
+    assert raw_summary is not None, "The run summary is not set."
+
     def extract_chunk_size(backend_kwargs_str: str) -> int:
         # Example: {'backend_name': 'chunkwise--triton_xl_chunk', 'chunk_size': 64}
         try:
@@ -143,16 +151,16 @@ def create_run_data_from_wandb_run_data(
 
         return model_type, model_kwargs
 
-    model_type, model_kwargs = get_model_type_and_kwargs(raw_run_data.config)
+    model_type, model_kwargs = get_model_type_and_kwargs(raw_config)
 
     def get_context_length() -> int:
-        ctx_len = raw_run_data.config.get("model.model_config.context_length", None)
+        ctx_len = raw_config.get("model.model_config.context_length", None)
         if ctx_len is None:
-            ctx_len = int(raw_run_data.name.split("ctx")[1].split("_")[0])
+            ctx_len = int(cast(str, raw_run_data.name).split("ctx")[1].split("_")[0])
         return ctx_len
 
     def get_learning_rate() -> float:
-        lr_str = raw_run_data.config.get("optimizer.scheduler", None)
+        lr_str = raw_config.get("optimizer.scheduler", None)
         if lr_str is None:
             LOGGER.warning("Could not extract learning rate, setting to NaN")
             lr = float("nan")
@@ -161,7 +169,7 @@ def create_run_data_from_wandb_run_data(
         return lr
 
     def get_warmup_steps() -> int:
-        wu_str = raw_run_data.config.get("optimizer.scheduler", None)
+        wu_str = raw_config.get("optimizer.scheduler", None)
         if wu_str is None:
             LOGGER.warning("Could not extract learning rate, setting to NaN")
             wu = -1
@@ -183,16 +191,16 @@ def create_run_data_from_wandb_run_data(
 
     try:
         run_data = RunData(
-            name=raw_run_data.name,
+            name=cast(str, raw_run_data.name),
             run_tag=run_tag,
-            run_id=raw_run_data.id,
+            run_id=cast(str, raw_run_data.id),
             model_type=model_type,
             learning_rate=get_learning_rate(),
             num_lr_warmup_steps=get_warmup_steps(),
             model_kwargs=model_kwargs,
-            global_batch_size=raw_run_data.summary["dataset/"]["global_batch_size"],
-            num_params=float(raw_run_data.summary["model/"]["num_params"]),
-            num_train_steps=raw_run_data.summary["dataset/"]["num_train_steps"],
+            global_batch_size=raw_summary["dataset/"]["global_batch_size"],
+            num_params=float(raw_summary["model/"]["num_params"]),
+            num_train_steps=raw_summary["dataset/"]["num_train_steps"],
             context_length=get_context_length(),
             num_nodes=raw_run_data.num_nodes,
             num_gpus_per_node=raw_run_data.num_gpus_per_node,
@@ -202,9 +210,9 @@ def create_run_data_from_wandb_run_data(
         # raise e
         LOGGER.warning(f"KeyError: {e}. While creating RunData from {raw_run_data}")
         run_data = RunData(
-            name=raw_run_data.name,
+            name=cast(str, raw_run_data.name),
             run_tag=run_tag,
-            run_id=raw_run_data.id,
+            run_id=cast(str, raw_run_data.id),
             model_type=model_type,
             learning_rate=get_learning_rate(),
             model_kwargs=model_kwargs,

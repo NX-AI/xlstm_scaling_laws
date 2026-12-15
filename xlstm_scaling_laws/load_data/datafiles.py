@@ -1,6 +1,6 @@
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from ..common.load_data import get_default_run_data_calc_config, load_run_data
 from ..run_data import RunData
@@ -30,19 +30,20 @@ class RunDataSet(StrEnum):
 run_data_sets = [member.value for member in RunDataSet]
 
 
-def get_run_data_file(data_set: RunDataSet) -> Path:
+def get_run_data_file(data_set: RunDataSet | str) -> Path:
     """Get the run data file for the given data set."""
     return data_dir / f"{data_set}_wandb_data.pkl"
 
 
 def get_run_data_dict(
-    data_set: RunDataSet,
+    data_set: RunDataSet | str,
     attention_flop_calc_mode: Literal[
         "chinchilla", "distill_scaling"
     ] = "distill_scaling",
 ) -> dict[str, list[RunData]]:
     """Get the run data dictionary for the given run data set."""
 
+    group_by: Literal["none", "name"]
     if "isoflop" in data_set:
         group_by = "none"
     else:
@@ -56,4 +57,5 @@ def get_run_data_dict(
         ),
         group_runs_by=group_by,
     )
-    return run_data_dict
+    # `RunData` is the `run_data_class`, so all loaded runs are `RunData` objects.
+    return cast(dict[str, list[RunData]], run_data_dict)

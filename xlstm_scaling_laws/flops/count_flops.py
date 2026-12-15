@@ -104,7 +104,7 @@ def count_model_flops_fw(
     model_kwargs: dict[str, Any],
     context_length: int,
     config: FlopCountConfig,
-    num_params: int = 0,
+    num_params: float = 0,
 ) -> tuple[float, float, float, float]:
     """Count the number of FLOPs for the forward pass for a single sample (i.e. global batch size = 1).
 
@@ -135,7 +135,7 @@ def count_model_flops_fwbw(
     model_kwargs: dict[str, Any],
     context_length: int,
     config: FlopCountConfig,
-    num_params: int = 0,
+    num_params: float = 0,
 ):
     """Count the number of FLOPs for the forward and backward pass for a single sample (i.e. global batch size = 1).
 
@@ -192,7 +192,7 @@ def count_model_flops_fwbw(
 
 def fw_flop_count_heuristic(
     context_length: int,
-    num_params: int,
+    num_params: float,
     **kwargs,
 ) -> tuple[float, float, float, float]:
     """Heuristic from the 'Scaling Laws for Neural Language Models' paper (https://arxiv.org/abs/2001.08361).
@@ -209,9 +209,9 @@ def fw_flop_count_heuristic(
 
 def fwbw_flop_count_heuristic(
     context_length: int,
-    num_params: int,
+    num_params: float,
     **kwargs,
-) -> tuple[float, float, float]:
+) -> tuple[float, float, float, float]:
     """Heuristic from the 'Scaling Laws for Neural Language Models' paper (https://arxiv.org/abs/2001.08361).
     C = 6 * D * N, where C is the number of FLOPs, D is the number of parameters,
     and N is the number of training tokens, i.e.
